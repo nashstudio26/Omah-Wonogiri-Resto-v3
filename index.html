@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omah Wonogiri - Premium Restaurant</title>
+    <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans-serif) -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN dengan konfigurasi Mode Gelap berbasis Class -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#080808',      /* Hitam pekat mewah */
+                            card: '#121212',      /* Abu-abu arang gelap */
+                            accent: '#D4AF37',    /* Emas hangat */
+                            accentHover: '#B8932C',
+                            muted: '#8F8F8F',     /* Teks sekunder gelap */
+                            lightBg: '#FCFBF7',   /* Background krem terang premium */
+                            lightCard: '#FFFFFF', /* Card putih bersih */
+                            lightMuted: '#6B6B6B' /* Teks sekunder terang */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons for elegant minimalist UI -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Desain Scrollbar Kustom */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        html.dark ::-webkit-scrollbar-track {
+            background: #080808;
+        }
+        html:not(.dark) ::-webkit-scrollbar-track {
+            background: #FCFBF7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 3px;
+        }
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-brand-lightBg text-stone-900 dark:bg-brand-dark dark:text-brand-light font-sans antialiased min-h-screen flex flex-col transition-colors duration-300 selection:bg-brand-accent selection:text-brand-dark">
+
+    <!-- KONFIGURASI API (TERKONEKSI KE SHEETDB ANDA) -->
+    <script>
+        const SHEETDB_API_URL = "https://sheetdb.io/api/v1/r23ratg0755mt";
+    </script>
+
+    <!-- NOTIFIKASI TOAST KUSTOM (KOMPAK & ELEGAN) -->
+    <div id="toast" class="fixed top-4 right-4 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-white/95 dark:bg-brand-card/95 backdrop-blur-sm border border-brand-accent/30 text-stone-800 dark:text-white px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 max-w-xs">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-brand-accent flex-shrink-0"></i>
+            <span id="toast-message" class="text-[10px] sm:text-xs font-semibold"></span>
+        </div>
+    </div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-brand-lightBg/95 dark:bg-brand-dark/95 backdrop-blur-md border-b border-stone-200/50 dark:border-white/5 py-2 px-4 transition-all duration-300">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3 group">
+                <!-- SVG LOGO RESTORAN PREMIUM & MINIMALIS -->
+                <div class="relative w-9 h-9 flex items-center justify-center text-brand-accent bg-white dark:bg-brand-card border border-stone-200/80 dark:border-white/10 rounded-lg group-hover:border-brand-accent/40 transition-colors shadow-sm">
+                    <svg class="w-6 h-6" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8 32C8 21.5 15.16 14 24 14C32.84 14 40 21.5 40 32H8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M24 14V9C24 7.89543 24.8954 7 26 7H28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M4 36H44" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="24" cy="23" r="1.5" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-sm tracking-wider text-stone-900 dark:text-white group-hover:text-brand-accent transition-colors">Omah Wonogiri</h1>
+                    <p class="text-[9px] text-brand-accent tracking-widest uppercase -mt-1 font-bold">Premium Restaurant</p>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2">
+                <a href="#menu-section" class="text-xs font-bold hover:text-brand-accent transition-colors px-2 py-1 text-stone-700 dark:text-neutral-300">Menu</a>
+                
+                <!-- TOGGLE MODE TERANG / GELAP -->
+                <button onclick="toggleDarkMode()" class="p-1.5 rounded-full hover:bg-stone-200/50 dark:hover:bg-white/5 transition-colors text-stone-700 dark:text-neutral-300" title="Ubah Tema">
+                    <i id="theme-toggle-icon" data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+
+                <!-- TOMBOL BELANJA -->
+                <button onclick="toggleCartDrawer(true)" class="relative p-1.5 rounded-full hover:bg-stone-200/50 dark:hover:bg-white/5 transition-colors group text-stone-700 dark:text-neutral-300">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 group-hover:text-brand-accent transition-colors"></i>
+                    <span id="cart-badge" class="absolute -top-1 -right-1 bg-brand-accent text-brand-dark text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center opacity-0 scale-0 transition-all">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative bg-brand-lightBg dark:bg-brand-dark overflow-hidden py-10 px-4 border-b border-stone-200/50 dark:border-white/5 transition-colors duration-300">
+        <div class="absolute inset-0 opacity-10 dark:opacity-15">
+            <div class="absolute inset-0 bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        </div>
+        <div class="max-w-4xl mx-auto text-center relative z-10 space-y-4">
+            
+            <!-- Judul Terbagi 2 Baris (Seluruh kalimat menggunakan font Serif premium Playfair Display) -->
+            <div class="space-y-0.5">
+                <h2 class="text-2xl md:text-3xl font-serif font-bold tracking-tight text-stone-900 dark:text-white leading-tight">
+                    <span class="block">Selamat Datang di Kuliner</span>
+                    <span>Tradisional </span><span class="text-brand-accent italic font-normal inline" id="typewriter-text">Wonogiri</span><span class="text-brand-accent animate-pulse font-normal ml-0.5" id="typewriter-cursor">|</span>
+                </h2>
+            </div>
+
+            <p class="text-xs text-brand-lightMuted dark:text-brand-muted max-w-lg mx-auto leading-relaxed">
+                Menyajikan hidangan tradisional otentik dengan racikan rempah istimewa. Pesan hidangan instan langsung ke meja Anda atau rencanakan reservasi istimewa bersama keluarga.
+            </p>
+
+            <div class="flex items-center justify-center gap-3 pt-1">
+                <a href="#menu-section" class="px-4 py-2 bg-brand-accent hover:bg-brand-accentHover text-brand-dark text-xs font-bold rounded shadow transition-all transform active:scale-95">
+                    Pesan Sekarang
+                </a>
+                <button onclick="openCheckoutWithOrderType('reservation')" class="px-4 py-2 bg-transparent hover:bg-stone-200/50 dark:hover:bg-white/5 text-brand-accent border border-brand-accent/40 text-xs font-bold rounded transition-all active:scale-95">
+                    Reservasi Meja
+                </button>
+            </div>
+
+            <!-- OVERLAPPING CARD CAROUSEL (MENGGUNAKAN AYAM GORENG, NASI TIWUL, GARANG ASEM SECARA STATIS & PRESTISIUS) -->
+            <div class="pt-6 pb-2">
+                <div class="relative w-full max-w-sm h-60 sm:h-72 mx-auto flex items-center justify-center overflow-visible">
+                    
+                    <!-- Kartu Kiri (Ayam Goreng - Miring ke Kiri) -->
+                    <div onclick="prevCarousel()" class="absolute left-1 sm:left-4 w-28 h-40 sm:w-36 sm:h-52 rounded-2xl border-[5px] border-white dark:border-neutral-100 bg-white shadow-md transition-all duration-500 transform -rotate-[10deg] scale-90 translate-y-3 z-10 overflow-hidden cursor-pointer select-none">
+                        <img src="" id="carousel-img-left" class="w-full h-full object-cover opacity-75 hover:opacity-100 transition-opacity">
+                    </div>
+                    
+                    <!-- Kartu Kanan (Garang Asem - Miring ke Kanan) -->
+                    <div onclick="nextCarousel()" class="absolute right-1 sm:right-4 w-28 h-40 sm:w-36 sm:h-52 rounded-2xl border-[5px] border-white dark:border-neutral-100 bg-white shadow-md transition-all duration-500 transform rotate-[10deg] scale-90 translate-y-3 z-10 overflow-hidden cursor-pointer select-none">
+                        <img src="" id="carousel-img-right" class="w-full h-full object-cover opacity-75 hover:opacity-100 transition-opacity">
+                    </div>
+                    
+                    <!-- Kartu Tengah (Nasi Tiwul - Tegak Lurus & Menonjol) -->
+                    <div class="relative w-36 h-48 sm:w-44 sm:h-60 rounded-2xl border-[6px] border-white dark:border-neutral-50 bg-white shadow-2xl transition-all duration-500 transform z-20 overflow-hidden scale-105">
+                        <img src="" id="carousel-img-center" class="w-full h-full object-cover">
+                        <!-- Caption Overlay Eksklusif seperti Gambar Acuan -->
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-2.5 text-left">
+                            <span class="text-white font-serif font-bold text-xs sm:text-sm tracking-wide block truncate" id="carousel-name-center">Memuat...</span>
+                            <span class="text-brand-accent font-sans text-[7.5px] sm:text-[8.5px] uppercase tracking-widest font-bold block mt-0.5" id="carousel-sub-center">RESEP WARISAN TERJAGA</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Indikator Dot Aktif di Bawah Foto -->
+                <div class="flex items-center justify-center gap-1.5 mt-4" id="carousel-dots">
+                    <!-- Diisi Dinamis Oleh JS -->
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- MAIN MENU SECTION -->
+    <main id="menu-section" class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
+        
+        <!-- Category & Search Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-brand-card/50 p-3 rounded-xl border border-stone-200/60 dark:border-white/5 shadow-sm">
+            <!-- Search -->
+            <div class="relative w-full md:w-64">
+                <i data-lucide="search" class="absolute left-2.5 top-1/2 transform -translate-y-1/2 w-3.5 h-3.5 text-stone-400 dark:text-brand-muted"></i>
+                <input type="text" id="menu-search" oninput="handleSearch(this.value)" placeholder="Cari menu favorit..." class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2.5 py-1.5 pl-8 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+            </div>
+            
+            <!-- Category Chips -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none" id="category-container">
+                <!-- Diisi Dinamis oleh JS -->
+            </div>
+        </div>
+
+        <!-- LOADING STATE -->
+        <div id="loading-state" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <script>
+                for (let i = 0; i < 4; i++) {
+                    document.write(`
+                        <div class="bg-white dark:bg-brand-card rounded-lg overflow-hidden border border-stone-200/50 dark:border-white/5 flex flex-col h-full animate-pulse">
+                            <div class="aspect-[4/3] bg-stone-200 dark:bg-neutral-800 w-full"></div>
+                            <div class="p-3 flex-grow space-y-2">
+                                <div class="h-2.5 bg-stone-200 dark:bg-neutral-800 rounded w-1/3"></div>
+                                <div class="h-3.5 bg-stone-200 dark:bg-neutral-800 rounded w-3/4"></div>
+                                <div class="h-2.5 bg-stone-200 dark:bg-neutral-800 rounded w-5/6"></div>
+                                <div class="flex items-center justify-between pt-2">
+                                    <div class="h-4 bg-stone-200 dark:bg-neutral-800 rounded w-1/2"></div>
+                                    <div class="h-7 bg-stone-200 dark:bg-neutral-800 rounded-full w-7"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                }
+            </script>
+        </div>
+
+        <!-- ERROR STATE -->
+        <div id="error-state" class="hidden bg-red-950/5 border border-red-500/20 dark:border-red-500/30 rounded-xl p-6 text-center max-w-md mx-auto space-y-3">
+            <div class="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center mx-auto text-red-500">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif font-semibold text-sm">Gagal Memuat Daftar Menu</h3>
+            <p class="text-xs text-stone-600 dark:text-brand-muted leading-relaxed" id="error-message">Mohon maaf, terjadi gangguan koneksi ke server kami. Silakan coba kembali.</p>
+            <button onclick="loadMenuData()" class="px-4 py-1.5 bg-red-500 text-white hover:bg-red-600 text-xs font-semibold rounded transition-colors inline-flex items-center gap-1.5">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Coba Lagi
+            </button>
+        </div>
+
+        <!-- MENU GRID (COMPACT CARDS - WAJIB GRID) -->
+        <div id="menu-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <!-- Diisi Dinamis oleh JS -->
+        </div>
+
+    </main>
+
+    <!-- TENTANG KAMI -->
+    <section class="border-t border-stone-200/50 dark:border-white/5 bg-white dark:bg-brand-card/30 py-8 px-4 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto space-y-6">
+            <div class="text-center space-y-2">
+                <h3 class="font-serif font-bold text-xl text-stone-900 dark:text-white">Tentang Omah Wonogiri</h3>
+                <div class="w-12 h-0.5 bg-brand-accent mx-auto"></div>
+                <p class="text-xs text-brand-lightMuted dark:text-brand-muted max-w-md mx-auto leading-relaxed pt-1">
+                    Sebuah dedikasi rasa dari sudut Slogohimo, merawat resep warisan leluhur secara otentik demi kepuasan kuliner premium Anda.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-4 items-center">
+                <div class="space-y-3 text-xs leading-relaxed text-stone-600 dark:text-neutral-300">
+                    <p>
+                        Berdiri di jantung Wonogiri, <strong>Omah Wonogiri</strong> memadukan estetika ruang pedesaan Jawa yang nyaman dengan standar kuliner premium. Kami percaya bahwa setiap hidangan adalah cerita rasa yang harus disajikan dengan ketulusan hati.
+                    </p>
+                    <p>
+                        Dari Nasi Tiwul khas yang harum, hingga racikan Ayam Panggang bumbu kelapa tradisional kami, setiap bahan dipilih langsung dari petani lokal untuk menjamin kesegaran dan keberlanjutan cita rasa bumi Wonogiri.
+                    </p>
+                    <div class="pt-2">
+                        <p class="font-bold text-stone-900 dark:text-white">Jam Operasional:</p>
+                        <p class="text-[11px]">Setiap Hari: 09.00 - 21.00 WIB</p>
+                    </div>
+                </div>
+                
+                <!-- MAPS CONTAINER -->
+                <div class="bg-brand-lightBg dark:bg-brand-dark p-2 rounded-xl border border-stone-200 dark:border-white/10 shadow-sm space-y-2">
+                    <div class="relative rounded-lg overflow-hidden h-36 bg-stone-200 dark:bg-neutral-800">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15802.775822396914!2d111.18567584447474!3d-7.821142510222049!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a17724a87a2d7%3A0xc6cb18126c04f913!2sSlogohimo%2C%20Wonogiri%20Regency%2C%20Central%20Java!5e0!3m2!1sen!2sid!4v1717460000000!5m2!1sen!2sid" 
+                            class="w-full h-full border-0 grayscale opacity-85 hover:grayscale-0 transition-all duration-300"
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                    <div class="px-1 text-[11px] space-y-1.5">
+                        <p class="font-bold text-stone-950 dark:text-white flex items-center gap-1">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-accent"></i> Alamat Restoran:
+                        </p>
+                        <p class="text-stone-500 dark:text-neutral-400 font-medium leading-snug">
+                            Jl. Blumbang Sari, Dusun Soco, Desa Soco, Kec. Slogohimo, Wonogiri, Jawa Tengah.
+                        </p>
+                        <a href="https://maps.app.goo.gl/Ry8Y6DGvguAVBEE27" target="_blank" class="w-full py-1.5 bg-brand-accent hover:bg-brand-accentHover text-brand-dark rounded text-[10px] font-bold text-center block transition-all shadow-sm">
+                            Petunjuk Rute Google Maps <i data-lucide="external-link" class="w-3 h-3 inline ml-0.5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white dark:bg-brand-card border-t border-stone-200/50 dark:border-white/5 py-5 px-4 text-center transition-colors duration-300">
+        <div class="max-w-6xl mx-auto space-y-1">
+            <p class="text-xs font-serif text-stone-800 dark:text-brand-light">Nash Studio &copy; 2026</p>
+            <p class="text-[10px] text-stone-500 dark:text-brand-muted">Omah Wonogiri Premium Restaurant • Hubungi Kami: 085640366256</p>
+        </div>
+    </footer>
+
+    <!-- STICKY BOTTOM FLOATING CART BAR (PENINGKATAN VISUAL BADGE LINGKARAN KHAS YANG BERKILAU) -->
+    <div id="sticky-cart" class="fixed bottom-4 left-0 right-0 z-30 transform translate-y-[150%] transition-all duration-300 pointer-events-none">
+        <div class="max-w-xs w-[calc(100%-2rem)] mx-auto bg-white/90 dark:bg-brand-card/95 backdrop-blur-md border border-brand-accent/30 dark:border-brand-accent/20 px-3.5 py-2 rounded-full shadow-2xl flex items-center justify-between pointer-events-auto">
+            <div class="flex items-center gap-2.5">
+                <div class="relative w-8 h-8 rounded-full bg-stone-100 dark:bg-brand-card flex items-center justify-center text-brand-accent border border-stone-200 dark:border-white/10 shadow-inner">
+                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    <!-- Badge Background Solid Kontras Tinggi & Melayang Sempurna -->
+                    <span id="sticky-cart-count" class="absolute -top-1.5 -right-1.5 bg-brand-accent text-brand-dark text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center border border-white dark:border-brand-card shadow-md animate-pulse">0</span>
+                </div>
+                <div>
+                    <p class="text-[8px] text-stone-500 dark:text-brand-muted uppercase tracking-wider font-semibold">Estimasi Total</p>
+                    <p id="sticky-cart-total" class="text-[11px] font-bold text-brand-accent">Rp 0</p>
+                </div>
+            </div>
+            <button onclick="toggleCartDrawer(true)" class="px-3.5 py-1.5 bg-brand-accent hover:bg-brand-accentHover text-brand-dark text-[10px] font-bold rounded-full flex items-center gap-1 shadow active:scale-95 transition-all">
+                Lanjut Checkout <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- CART & CHECKOUT DRAWER -->
+    <div id="cart-drawer-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 bg-black/60 dark:bg-black/75 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <div id="cart-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-brand-lightBg dark:bg-brand-dark border-l border-stone-200/50 dark:border-white/5 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-3.5 border-b border-stone-200 dark:border-white/5 flex items-center justify-between bg-white dark:bg-brand-card">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-4 h-4 text-brand-accent"></i>
+                <h3 class="font-serif font-bold text-sm text-stone-900 dark:text-white">Keranjang Belanja</h3>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="p-1 rounded-full hover:bg-stone-200 dark:hover:bg-white/5 text-stone-500 hover:text-stone-800 dark:text-brand-muted dark:hover:text-white transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Content -->
+        <div class="flex-grow overflow-y-auto p-4 space-y-4">
+            <div id="cart-items-container" class="space-y-2"></div>
+            <div id="empty-cart-state" class="py-12 text-center space-y-3">
+                <div class="w-12 h-12 rounded-full bg-stone-200/50 dark:bg-white/5 flex items-center justify-center mx-auto text-stone-500 dark:text-brand-muted">
+                    <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold text-stone-800 dark:text-white">Keranjang masih kosong</p>
+                    <p class="text-[10px] text-stone-500 dark:text-brand-muted">Silakan pilih makanan/minuman lezat di menu.</p>
+                </div>
+                <button onclick="toggleCartDrawer(false)" class="px-3.5 py-1.5 bg-brand-accent hover:bg-brand-accentHover text-brand-dark text-xs font-bold rounded transition-colors">
+                    Lihat Daftar Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Drawer Footer -->
+        <div id="cart-footer" class="p-4 border-t border-stone-200 dark:border-white/5 bg-white dark:bg-brand-card space-y-3 hidden">
+            <div class="space-y-1.5">
+                <div class="flex justify-between text-xs">
+                    <span class="text-stone-500 dark:text-brand-muted font-medium">Jumlah Item</span>
+                    <span id="cart-total-qty" class="font-semibold text-stone-800 dark:text-white">0 porsi</span>
+                </div>
+                <div class="flex justify-between items-end border-t border-stone-150 dark:border-white/5 pt-1.5">
+                    <span class="text-xs text-stone-500 dark:text-brand-muted font-medium">Subtotal</span>
+                    <span id="cart-grand-total" class="text-base font-bold text-brand-accent">Rp 0</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="openCheckoutWithOrderType('instant')" class="py-2 px-3 bg-brand-accent hover:bg-brand-accentHover text-brand-dark rounded text-xs font-bold text-center transition-all transform active:scale-95 shadow">
+                    Pesan Sekarang
+                </button>
+                <button onclick="openCheckoutWithOrderType('reservation')" class="py-2 px-3 bg-transparent border border-brand-accent/40 text-brand-accent hover:bg-brand-accent/10 rounded text-xs font-bold text-center transition-all">
+                    Reservasi Tempat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FORM CHECKOUT -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 bg-black/60 dark:bg-black/85 flex items-center justify-center p-3 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white dark:bg-brand-card border border-stone-200 dark:border-white/10 w-full max-w-md rounded-xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <!-- Header Modal -->
+            <div class="p-3 border-b border-stone-200 dark:border-white/5 bg-brand-lightBg dark:bg-brand-dark flex items-center justify-between">
+                <h3 class="font-serif font-bold text-sm text-stone-900 dark:text-white" id="checkout-title">Formulir Pemesanan</h3>
+                <button onclick="closeCheckoutModal()" class="text-stone-500 dark:text-brand-muted hover:text-stone-900 dark:hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="grid grid-cols-2 border-b border-stone-200 dark:border-white/5 bg-stone-50 dark:bg-brand-dark/50">
+                <button id="tab-instant" onclick="switchOrderType('instant')" class="py-2 text-xs font-bold border-b-2 transition-colors">
+                    Pesan Sekarang
+                </button>
+                <button id="tab-reservation" onclick="switchOrderType('reservation')" class="py-2 text-xs font-bold border-b-2 transition-colors">
+                    Reservasi Tempat
+                </button>
+            </div>
+
+            <!-- Body Form -->
+            <form id="order-form" onsubmit="handleFormSubmit(event)" class="p-4 space-y-3 overflow-y-auto text-stone-800 dark:text-neutral-200">
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Nama Pemesan <span class="text-red-500">*</span></label>
+                    <input type="text" id="input-nama" required placeholder="Masukkan nama lengkap" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2.5 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Nomor WhatsApp <span class="text-red-500">*</span></label>
+                    <input type="tel" id="input-wa" required placeholder="Contoh: 0856xxxxxxxx" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2.5 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+                </div>
+
+                <div id="form-instant-fields" class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Metode Penyajian</label>
+                        <select id="input-metode" onchange="toggleMejaField(this.value)" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+                            <option value="Dine-in">Makan di Tempat (Dine-in)</option>
+                            <option value="Takeaway">Bawa Pulang (Takeaway)</option>
+                        </select>
+                    </div>
+                    <div id="field-meja">
+                        <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Nomor Meja <span class="text-red-500">*</span></label>
+                        <input type="text" id="input-meja" placeholder="Nomor Meja Anda" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2.5 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+                    </div>
+                </div>
+
+                <div id="form-reservation-fields" class="space-y-3 hidden">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Tanggal Datang <span class="text-red-500">*</span></label>
+                            <input type="date" id="input-tanggal" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Jam Datang <span class="text-red-500">*</span></label>
+                            <input type="time" id="input-jam" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Jumlah Orang <span class="text-red-500">*</span></label>
+                            <input type="number" id="input-orang" min="1" value="2" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2.5 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Pilihan Area</label>
+                            <select id="input-area" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors">
+                                <option value="Indoor (AC / Bebas Asap Rokok)">Indoor (AC)</option>
+                                <option value="Outdoor (Udara Terbuka / View Alami)">Outdoor (Udara Terbuka)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PILIHAN MENU PRE-ORDER DALAM FORMULIR RESERVASI (KECIL & MINIMALIS) -->
+                <div id="reservation-menu-selector-container" class="space-y-1.5 hidden border-t border-stone-200/60 dark:border-white/5 pt-3">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-[10px] uppercase tracking-wider font-bold text-stone-500 dark:text-neutral-400">Pilih Menu Hidangan (Pre-Order)</label>
+                        <span class="text-[9px] text-brand-accent font-semibold italic bg-brand-accent/10 px-1.5 py-0.5 rounded">Opsional</span>
+                    </div>
+                    <div id="mini-menu-selector" class="max-h-28 overflow-y-auto border border-stone-200/80 dark:border-white/10 rounded bg-stone-50/50 dark:bg-brand-dark/40 divide-y divide-stone-150 dark:divide-white/5 scrollbar-none">
+                        <!-- Diisi Dinamis oleh JS -->
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-neutral-400 mb-1">Catatan Pemesanan (Opsional)</label>
+                    <textarea id="input-catatan" placeholder="Contoh: Sambal agak pedas, posisi meja pojok, dsb." rows="2" class="w-full bg-stone-50 dark:bg-brand-dark border border-stone-200 dark:border-white/10 rounded px-2.5 py-1.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-brand-accent transition-colors resize-none"></textarea>
+                </div>
+
+                <div class="border-t border-stone-200 dark:border-white/5 pt-3 mt-1 flex justify-between items-center bg-stone-50 dark:bg-brand-dark/40 -mx-4 -mb-4 p-4">
+                    <div>
+                        <p class="text-[9px] text-stone-500 dark:text-brand-muted uppercase font-bold">Total Belanja</p>
+                        <p class="text-sm font-bold text-brand-accent" id="form-total">Rp 0</p>
+                    </div>
+                    <button type="submit" class="px-5 py-2 bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold text-xs rounded shadow transition-all active:scale-95 flex items-center gap-1.5">
+                        Buat Invoice <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INVOICE PEMBAYARAN -->
+    <div id="invoice-modal" class="fixed inset-0 z-50 bg-black/60 dark:bg-black/85 flex items-center justify-center p-3 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white dark:bg-brand-card border border-stone-200 dark:border-white/15 w-full max-w-sm rounded-xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+            
+            <!-- Invoice Header -->
+            <div class="bg-gradient-to-r from-brand-accent/15 to-amber-600/5 p-4 text-center border-b border-brand-accent/20 space-y-1 relative">
+                <div class="w-10 h-10 bg-brand-lightBg dark:bg-brand-dark border border-brand-accent/30 rounded-full flex items-center justify-center mx-auto text-brand-accent shadow animate-bounce">
+                    <i data-lucide="check-circle" class="w-5.5 h-5.5"></i>
+                </div>
+                <h4 class="font-serif font-bold text-sm tracking-wide text-stone-900 dark:text-white">Invoice Pemesanan</h4>
+                <p class="text-[10px] text-brand-accent tracking-widest uppercase font-bold">Omah Wonogiri</p>
+                <button onclick="closeInvoiceModal()" class="absolute top-2 right-3 text-stone-400 hover:text-stone-800 dark:text-brand-muted dark:hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Invoice Content -->
+            <div class="p-4 flex-grow overflow-y-auto space-y-4 text-xs font-mono text-stone-800 dark:text-neutral-200">
+                <div class="space-y-1 bg-stone-50 dark:bg-brand-dark/50 p-2.5 rounded border border-stone-200/60 dark:border-white/5 text-[11px] leading-relaxed">
+                    <div class="flex justify-between">
+                        <span class="text-stone-500 dark:text-brand-muted">NO. INVOICE:</span>
+                        <span class="text-stone-900 dark:text-white font-semibold" id="inv-id">INV-12345</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-stone-500 dark:text-brand-muted">TANGGAL:</span>
+                        <span class="text-stone-800 dark:text-white" id="inv-date">12 Jun 2026</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-stone-500 dark:text-brand-muted">LAYANAN:</span>
+                        <span class="text-brand-accent font-semibold" id="inv-type">RESERVASI TEMPAT</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1 text-[11px] border-b border-dashed border-stone-200 dark:border-white/10 pb-2.5">
+                    <p class="text-[9px] text-stone-400 dark:text-brand-muted uppercase tracking-wider font-sans font-bold">Detail Pelanggan</p>
+                    <p><span class="text-stone-500 dark:text-brand-muted">Nama  :</span> <span class="text-stone-900 dark:text-white" id="inv-customer-name">Budi</span></p>
+                    <p><span class="text-stone-500 dark:text-brand-muted">WA    :</span> <span class="text-stone-900 dark:text-white" id="inv-customer-phone">0856...</span></p>
+                    <div id="inv-dynamic-details" class="space-y-1"></div>
+                </div>
+
+                <div id="inv-catatan-container" class="space-y-1 text-[11px] border-b border-dashed border-stone-200 dark:border-white/10 pb-2.5 hidden">
+                    <p class="text-[9px] text-stone-400 dark:text-brand-muted uppercase tracking-wider font-sans font-bold">Catatan Anda</p>
+                    <p class="text-stone-600 dark:text-neutral-300 italic font-sans" id="inv-customer-catatan"></p>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-[9px] text-stone-400 dark:text-brand-muted uppercase tracking-wider font-sans font-bold">Menu yang Dipesan</p>
+                    <div id="inv-items-list" class="space-y-1.5 max-h-24 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="border-t border-dashed border-stone-200 dark:border-white/10 pt-2.5 space-y-1.5 text-[11px]">
+                    <div class="flex justify-between">
+                        <span class="text-stone-500 dark:text-brand-muted">Subtotal:</span>
+                        <span class="text-stone-900 dark:text-white" id="inv-subtotal">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-stone-500 dark:text-brand-muted">
+                        <span>Biaya Layanan Web:</span>
+                        <span>Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-xs font-bold border-t border-stone-200 dark:border-white/5 pt-1.5">
+                        <span class="text-stone-900 dark:text-white font-sans">TOTAL HARGA:</span>
+                        <span class="text-brand-accent" id="inv-grand-total">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="bg-amber-950/5 dark:bg-amber-950/10 border border-brand-accent/20 rounded p-2 text-center text-[10px] text-stone-500 dark:text-brand-muted leading-relaxed font-sans">
+                    <strong>Penting:</strong> Kirimkan rincian invoice ini ke WhatsApp admin melalui tombol di bawah untuk memproses antrean pesanan/meja Anda.
+                </div>
+            </div>
+
+            <!-- BUTTON WHATSAPP -->
+            <div class="p-3 bg-stone-50 dark:bg-brand-dark border-t border-stone-200 dark:border-white/5 flex justify-center">
+                <a href="#" id="wa-send-btn" target="_blank" class="w-full max-w-xs py-2 bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs rounded-full shadow transition-all duration-200 flex items-center justify-center gap-2 active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 18px; height: 18px; flex-shrink: 0;">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.455 5.703 1.458h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413" />
+                    </svg>
+                    <span>Kirim Pesanan ke WA Admin</span>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CORE LOGIC JAVASCRIPT -->
+    <script>
+        // ----------------- STATE APLIKASI -----------------
+        const state = {
+            menuItems: [],
+            // 3 Foto Stacked Carousel statis diperbarui sesuai permintaan pelanggan
+            carouselImages: [
+                { "name": "Ayam Krispi", "slogan": "RENYAH GURIH BERREMPAH", "image": "https://i.ibb.co/KCyNz8z/images-6.jpg" },
+                { "name": "Nasi Tiwul Lengkap", "slogan": "RESEP WARISAN TERJAGA", "image": "https://i.ibb.co/nMz5k468/Resep-Nasi-Tiwul-1.jpg" },
+                { "name": "Garang Asem", "slogan": "SEGAR ASAM PEDAS ALAMI", "image": "https://i.ibb.co/r2kfkxNd/Garang-asem-Pj.jpg" }
+            ],
+            cart: [],
+            selectedCategory: 'Semua',
+            searchQuery: '',
+            orderType: 'instant', // 'instant' | 'reservation'
+            whatsappTarget: '6285640366256' // Target WhatsApp resmi
+        };
+
+        // Indeks awal 1 (Tengah: Nasi Tiwul, Kiri: Ayam Goreng, Kanan: Garang Asem)
+        let activeCarouselIndex = 1;
+
+        // ----------------- TYPEWRITER EFFECT LOGIC -----------------
+        const words = ["Wonogiri", "Jawa Tengah"];
+        let wordIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typingSpeed = 150;      
+        const erasingSpeed = 80;       
+        const delayBetweenWords = 2500; 
+
+        function typeEffect() {
+            const textElement = document.getElementById('typewriter-text');
+            if (!textElement) return;
+
+            const currentWord = words[wordIndex];
+            
+            if (isDeleting) {
+                textElement.textContent = currentWord.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                textElement.textContent = currentWord.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeDelay = isDeleting ? erasingSpeed : typingSpeed;
+
+            if (!isDeleting && charIndex === currentWord.length) {
+                typeDelay = delayBetweenWords;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+                typeDelay = 400;
+            }
+
+            setTimeout(typeEffect, typeDelay);
+        }
+
+        // ----------------- DARK MODE CONTROL -----------------
+        function initTheme() {
+            if (!localStorage.getItem('theme')) {
+                localStorage.setItem('theme', 'light');
+            }
+            
+            const theme = localStorage.getItem('theme');
+            const icon = document.getElementById('theme-toggle-icon');
+            
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                icon.setAttribute('data-lucide', 'sun');
+            } else {
+                document.documentElement.classList.remove('dark');
+                icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const icon = document.getElementById('theme-toggle-icon');
+            
+            if (isDark) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                icon.setAttribute('data-lucide', 'moon');
+                showToast("Tema diubah ke Mode Terang");
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                icon.setAttribute('data-lucide', 'sun');
+                showToast("Tema diubah ke Mode Gelap");
+            }
+            lucide.createIcons();
+        }
+
+        // ----------------- INITIALIZATION -----------------
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadMenuData();
+            updateCartUI();
+            
+            const textElement = document.getElementById('typewriter-text');
+            if (textElement) textElement.textContent = "";
+            setTimeout(typeEffect, 1000);
+        });
+
+        // ----------------- DATA CADANGAN LOCAL (FALLBACK) -----------------
+        const getMockFallbackData = () => [
+            {
+                "id": "1",
+                "name": "Nasi Tiwul Komplit",
+                "category": "Makanan",
+                "price": 25000,
+                "desc": "Tiwul khas Wonogiri disajikan dengan sayur lombok, tempe bacem, dan telur pindang.",
+                "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=60",
+                "isBestseller": "true"
+            },
+            {
+                "id": "2",
+                "name": "Ayam Panggang Wonogiri",
+                "category": "Makanan",
+                "price": 28000,
+                "desc": "Ayam panggang bumbu kelapa manis gurih meresap sampai ke tulang.",
+                "image": "https://images.unsplash.com/photo-1598515214211-89d3e73ae83b?w=500&auto=format&fit=crop&q=60",
+                "isBestseller": "true"
+            },
+            {
+                "id": "3",
+                "name": "Sego Berkat Wonogiri",
+                "category": "Makanan",
+                "price": 18000,
+                "desc": "Nasi berkat legendaris dibungkus daun jati, lauk bihun, oseng kentang, dan daging.",
+                "image": "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&auto=format&fit=crop&q=60",
+                "isBestseller": "false"
+            },
+            {
+                "id": "4",
+                "name": "Wedang Uwuh Wangi",
+                "category": "Minuman",
+                "price": 7000,
+                "desc": "Minuman rempah herbal secang, jahe, cengkeh, kayu manis hangat & menyehatkan.",
+                "image": "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop&q=60",
+                "isBestseller": "false"
+            }
+        ];
+
+        // ----------------- TOAST MESSAGE -----------------
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            
+            toast.classList.remove('translate-y-[-100px]', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-[-100px]', 'opacity-0');
+            }, 3000);
+        }
+
+        // ----------------- LOAD DATA FROM SHEETDB -----------------
+        async function loadMenuData() {
+            const loadingState = document.getElementById('loading-state');
+            const menuGrid = document.getElementById('menu-grid');
+            const errorState = document.getElementById('error-state');
+
+            loadingState.classList.remove('hidden');
+            menuGrid.classList.add('hidden');
+            errorState.classList.add('hidden');
+
+            try {
+                let items = [];
+                
+                if (SHEETDB_API_URL) {
+                    const response = await fetch(SHEETDB_API_URL);
+                    if (!response.ok) throw new Error("Gagal mengambil data dari Google Sheet.");
+                    items = await response.json();
+                } else {
+                    throw new Error("URL API SheetDB belum di-set.");
+                }
+
+                // Memfilter baris menu normal (Mengabaikan kategori "Carousel" agar aman & terpisah)
+                const menuRows = items.filter(item => String(item.category).trim().toLowerCase() !== 'carousel');
+
+                state.menuItems = menuRows.map(item => ({
+                    id: String(item.id),
+                    name: String(item.name || 'Menu Tanpa Nama'),
+                    category: String(item.category || 'Lainnya'),
+                    price: parseInt(item.price) || 0,
+                    desc: String(item.desc || ''),
+                    image: String(item.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=60'),
+                    isBestseller: String(item.isBestseller).toLowerCase() === 'true'
+                }));
+
+                renderCategoryFilters();
+                renderMenuGrid();
+                updateCarouselDOM();
+                renderReservationMenuSelector();
+
+                loadingState.classList.add('hidden');
+                menuGrid.classList.remove('hidden');
+            } catch (err) {
+                console.error("Menggunakan data simulasi fallback lokal: ", err);
+                
+                state.menuItems = getMockFallbackData().map(item => ({
+                    id: String(item.id),
+                    name: String(item.name),
+                    category: String(item.category),
+                    price: parseInt(item.price) || 0,
+                    desc: String(item.desc),
+                    image: String(item.image),
+                    isBestseller: String(item.isBestseller).toLowerCase() === 'true'
+                }));
+
+                renderCategoryFilters();
+                renderMenuGrid();
+                updateCarouselDOM();
+                renderReservationMenuSelector();
+
+                loadingState.classList.add('hidden');
+                menuGrid.classList.remove('hidden');
+                showToast("Mengaktifkan mode luring");
+            }
+        }
+
+        // ----------------- CAROUSEL OVERLAPPING SYSTEM (SEJAJAR & PRESISI) -----------------
+        function updateCarouselDOM() {
+            const list = state.carouselImages;
+            const len = list.length;
+            if (len === 0) return;
+            
+            const leftIdx = (activeCarouselIndex - 1 + len) % len;
+            const centerIdx = activeCarouselIndex;
+            const rightIdx = (activeCarouselIndex + 1) % len;
+
+            // Perbarui Gambar & Teks Kiri, Tengah, Kanan sesuai index
+            document.getElementById('carousel-img-left').src = list[leftIdx].image;
+            document.getElementById('carousel-img-center').src = list[centerIdx].image;
+            document.getElementById('carousel-img-right').src = list[rightIdx].image;
+
+            document.getElementById('carousel-name-center').textContent = list[centerIdx].name;
+            document.getElementById('carousel-sub-center').textContent = list[centerIdx].slogan;
+
+            // Render Titik Indikator di bawahnya
+            const dotsContainer = document.getElementById('carousel-dots');
+            if (dotsContainer) {
+                dotsContainer.innerHTML = list.map((_, i) => {
+                    const isActive = i === activeCarouselIndex;
+                    return `
+                        <button onclick="setCarouselIndex(${i})" class="w-1.5 h-1.5 rounded-full transition-all duration-300 ${
+                            isActive ? 'bg-brand-accent w-3.5' : 'bg-stone-300 dark:bg-stone-700'
+                        }" aria-label="Slide ${i+1}"></button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function nextCarousel() {
+            activeCarouselIndex = (activeCarouselIndex + 1) % state.carouselImages.length;
+            updateCarouselDOM();
+        }
+
+        function prevCarousel() {
+            activeCarouselIndex = (activeCarouselIndex - 1 + state.carouselImages.length) % state.carouselImages.length;
+            updateCarouselDOM();
+        }
+
+        function setCarouselIndex(index) {
+            activeCarouselIndex = index;
+            updateCarouselDOM();
+        }
+
+        // ----------------- RENDER FILTERS -----------------
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-container');
+            const categories = ['Semua', ...new Set(state.menuItems.map(item => item.category))];
+            
+            container.innerHTML = categories.map(cat => {
+                const isActive = state.selectedCategory === cat;
+                return `
+                    <button onclick="setCategory('${cat}')" class="px-3 py-1 rounded text-xs font-semibold whitespace-nowrap transition-all ${
+                        isActive 
+                        ? 'bg-brand-accent text-brand-dark shadow-md' 
+                        : 'bg-stone-200/60 dark:bg-brand-dark hover:bg-stone-200 dark:hover:bg-white/5 text-stone-700 dark:text-brand-muted hover:text-stone-900 dark:hover:text-white border border-stone-200/50 dark:border-white/5'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            state.selectedCategory = cat;
+            renderCategoryFilters();
+            renderMenuGrid();
+        }
+
+        // ----------------- SEARCH -----------------
+        function handleSearch(val) {
+            state.searchQuery = val.toLowerCase();
+            renderMenuGrid();
+        }
+
+        // ----------------- RENDER MENU GRID -----------------
+        function renderMenuGrid() {
+            const grid = document.getElementById('menu-grid');
+            
+            const filtered = state.menuItems.filter(item => {
+                const matchesCategory = state.selectedCategory === 'Semua' || item.category === state.selectedCategory;
+                const matchesSearch = item.name.toLowerCase().includes(state.searchQuery) || item.desc.toLowerCase().includes(state.searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-stone-500 dark:text-brand-muted space-y-2">
+                        <i data-lucide="info" class="w-8 h-8 mx-auto text-brand-accent/50"></i>
+                        <p class="text-xs font-medium">Menu tidak ditemukan.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const cartItem = state.cart.find(c => c.id === item.id);
+                const quantity = cartItem ? cartItem.quantity : 0;
+                
+                return `
+                    <div class="bg-white dark:bg-brand-card rounded-lg overflow-hidden border border-stone-200/70 dark:border-white/5 flex flex-col h-full hover:border-brand-accent/30 dark:hover:border-brand-accent/20 hover:shadow-md transition-all group duration-300">
+                        <!-- Image -->
+                        <div class="relative aspect-[4/3] overflow-hidden bg-stone-100 dark:bg-neutral-900">
+                            <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=60';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                            ${item.isBestseller ? `
+                                <span class="absolute top-2 left-2 bg-brand-accent text-brand-dark text-[9px] font-bold px-1.5 py-0.5 rounded shadow tracking-wider uppercase flex items-center gap-0.5">
+                                    <i data-lucide="star" class="w-2.5 h-2.5 fill-current"></i> Laris
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-2.5 flex flex-col flex-grow justify-between space-y-2">
+                            <div>
+                                <span class="text-[9px] text-brand-accent font-bold tracking-wider uppercase">${item.category}</span>
+                                <h4 class="font-serif font-bold text-xs text-stone-900 dark:text-white group-hover:text-brand-accent transition-colors line-clamp-1">${item.name}</h4>
+                                <p class="text-[10px] text-stone-500 dark:text-brand-muted line-clamp-2 mt-0.5 leading-relaxed">${item.desc}</p>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1 border-t border-stone-100 dark:border-white/5">
+                                <span class="text-xs font-bold text-stone-900 dark:text-white">Rp ${item.price.toLocaleString('id-ID')}</span>
+                                
+                                <div class="flex items-center">
+                                    ${quantity > 0 ? `
+                                        <div class="flex items-center bg-stone-100 dark:bg-brand-dark border border-brand-accent/30 rounded-full p-0.5">
+                                            <button type="button" onclick="updateQuantity('${item.id}', -1)" class="w-6 h-6 rounded-full flex items-center justify-center text-brand-accent hover:bg-stone-200 dark:hover:bg-white/5 active:scale-90 transition-transform">
+                                                <i data-lucide="minus" class="w-3 h-3"></i>
+                                            </button>
+                                            <span class="text-[11px] font-bold px-1.5 text-stone-900 dark:text-brand-light min-w-[14px] text-center">${quantity}</span>
+                                            <button type="button" onclick="updateQuantity('${item.id}', 1)" class="w-6 h-6 rounded-full flex items-center justify-center text-brand-accent hover:bg-stone-200 dark:hover:bg-white/5 active:scale-90 transition-transform">
+                                                <i data-lucide="plus" class="w-3 h-3"></i>
+                                            </button>
+                                        </div>
+                                    ` : `
+                                        <button type="button" onclick="addToCart('${item.id}')" class="w-7 h-7 rounded-full bg-brand-accent hover:bg-brand-accentHover text-brand-dark flex items-center justify-center transition-all active:scale-90 shadow">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ----------------- RENDER PILIHAN MENU MINIMALIS DI FORM RESERVASI -----------------
+        function renderReservationMenuSelector() {
+            const container = document.getElementById('mini-menu-selector');
+            if (!container) return;
+
+            if (state.menuItems.length === 0) {
+                container.innerHTML = `<p class="p-3 text-[10px] text-stone-400 italic text-center">Belum ada menu tersedia</p>`;
+                return;
+            }
+
+            container.innerHTML = state.menuItems.map(item => {
+                const cartItem = state.cart.find(c => c.id === item.id);
+                const quantity = cartItem ? cartItem.quantity : 0;
+
+                return `
+                    <div class="flex items-center justify-between p-1.5 gap-2 text-xs">
+                        <div class="flex items-center gap-2 flex-grow min-w-0">
+                            <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=60';" class="w-8 h-8 rounded object-cover flex-shrink-0 border border-stone-200 dark:border-white/5">
+                            <div class="truncate">
+                                <p class="font-bold text-stone-900 dark:text-white truncate text-[11px]">${item.name}</p>
+                                <p class="text-[10px] text-brand-accent font-medium">Rp ${item.price.toLocaleString('id-ID')}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center bg-white dark:bg-brand-card border border-stone-200 dark:border-white/10 rounded-full p-0.5 flex-shrink-0">
+                            <button type="button" onclick="updateQuantity('${item.id}', -1)" class="w-5 h-5 rounded-full flex items-center justify-center text-brand-accent hover:bg-stone-100 dark:hover:bg-neutral-800">
+                                <i data-lucide="minus" class="w-2.5 h-2.5"></i>
+                            </button>
+                            <span class="text-[10px] font-bold px-1.5 text-stone-900 dark:text-brand-light min-w-[12px] text-center">${quantity}</span>
+                            <button type="button" onclick="updateQuantity('${item.id}', 1)" class="w-5 h-5 rounded-full flex items-center justify-center text-brand-accent hover:bg-stone-100 dark:hover:bg-neutral-800">
+                                <i data-lucide="plus" class="w-2.5 h-2.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ----------------- CART MANAGEMENT -----------------
+        function addToCart(id) {
+            const menu = state.menuItems.find(m => m.id === id);
+            if (!menu) return;
+
+            state.cart.push({
+                id: menu.id,
+                name: menu.name,
+                price: menu.price,
+                quantity: 1
+            });
+
+            showToast(`${menu.name} ditambahkan ke keranjang`);
+            updateCartUI();
+            renderMenuGrid();
+            renderReservationMenuSelector();
+        }
+
+        function updateQuantity(id, delta) {
+            const cartItem = state.cart.find(c => c.id === id);
+            
+            if (!cartItem && delta > 0) {
+                // Dipanggil dari selector reservasi jika item belum ada di cart
+                addToCart(id);
+                return;
+            }
+
+            if (!cartItem) return;
+
+            cartItem.quantity += delta;
+            if (cartItem.quantity <= 0) {
+                state.cart = state.cart.filter(c => c.id !== id);
+                showToast(`Menu dihapus dari keranjang`);
+            }
+
+            updateCartUI();
+            renderMenuGrid();
+            renderReservationMenuSelector();
+        }
+
+        function updateCartUI() {
+            const totalQty = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Update Badge Header
+            const badge = document.getElementById('cart-badge');
+            if (totalQty > 0) {
+                badge.textContent = totalQty;
+                badge.classList.remove('opacity-0', 'scale-0');
+                badge.classList.add('opacity-100', 'scale-100');
+            } else {
+                badge.classList.remove('opacity-100', 'scale-100');
+                badge.classList.add('opacity-0', 'scale-0');
+            }
+
+            // Update Sticky Bottom Bar (Floating Pill)
+            const stickyCart = document.getElementById('sticky-cart');
+            if (totalQty > 0) {
+                stickyCart.classList.remove('translate-y-[150%]');
+                stickyCart.classList.add('translate-y-0');
+                document.getElementById('sticky-cart-count').textContent = totalQty;
+                document.getElementById('sticky-cart-total').textContent = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+            } else {
+                stickyCart.classList.add('translate-y-[150%]');
+                stickyCart.classList.remove('translate-y-0');
+            }
+
+            // Populate Cart Drawer
+            const itemsContainer = document.getElementById('cart-items-container');
+            const emptyState = document.getElementById('empty-cart-state');
+            const footer = document.getElementById('cart-footer');
+
+            if (state.cart.length === 0) {
+                itemsContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                footer.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                footer.classList.remove('hidden');
+                
+                itemsContainer.innerHTML = state.cart.map(item => `
+                    <div class="flex items-center justify-between bg-white dark:bg-brand-card p-2.5 rounded border border-stone-200/60 dark:border-white/5 gap-2 shadow-sm">
+                        <div class="flex-grow">
+                            <h5 class="text-xs font-semibold text-stone-900 dark:text-white line-clamp-1">${item.name}</h5>
+                            <p class="text-[10px] text-brand-accent font-bold">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        </div>
+                        <div class="flex items-center bg-stone-100 dark:bg-brand-dark rounded-full p-0.5 flex-shrink-0">
+                            <button onclick="updateQuantity('${item.id}', -1)" class="w-5.5 h-5.5 rounded-full flex items-center justify-center text-brand-accent hover:bg-stone-200 dark:hover:bg-white/5">
+                                <i data-lucide="minus" class="w-2.5 h-2.5"></i>
+                            </button>
+                            <span class="text-xs font-bold px-1.5 text-stone-900 dark:text-brand-light min-w-[12px] text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity('${item.id}', 1)" class="w-5.5 h-5.5 rounded-full flex items-center justify-center text-brand-accent hover:bg-stone-200 dark:hover:bg-white/5">
+                                <i data-lucide="plus" class="w-2.5 h-2.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('cart-total-qty').textContent = `${totalQty} porsi`;
+                document.getElementById('cart-grand-total').textContent = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+            }
+
+            document.getElementById('form-total').textContent = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+            lucide.createIcons();
+        }
+
+        // ----------------- MODAL CONTROL -----------------
+        function toggleCartDrawer(isOpen) {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-drawer-overlay');
+
+            if (isOpen) {
+                drawer.classList.remove('translate-x-full');
+                overlay.classList.remove('pointer-events-none', 'opacity-0');
+                overlay.classList.add('opacity-100');
+            } else {
+                drawer.classList.add('translate-x-full');
+                overlay.classList.add('pointer-events-none', 'opacity-0');
+                overlay.classList.remove('opacity-100');
+            }
+        }
+
+        function openCheckoutWithOrderType(type) {
+            toggleCartDrawer(false);
+
+            if (state.cart.length === 0 && type === 'instant') {
+                showToast("Keranjang Anda kosong, silakan pilih menu terlebih dahulu!");
+                return;
+            }
+
+            state.orderType = type;
+            updateCheckoutFormView();
+
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+        }
+
+        function switchOrderType(type) {
+            state.orderType = type;
+            updateCheckoutFormView();
+        }
+
+        function updateCheckoutFormView() {
+            const tabInstant = document.getElementById('tab-instant');
+            const tabRes = document.getElementById('tab-reservation');
+            const fieldsInstant = document.getElementById('form-instant-fields');
+            const fieldsRes = document.getElementById('form-reservation-fields');
+            const menuSelector = document.getElementById('reservation-menu-selector-container');
+            const title = document.getElementById('checkout-title');
+
+            title.textContent = state.orderType === 'reservation' 
+                ? 'Reservasi Tempat & Pre-order' 
+                : 'Pemesanan Makanan Instan';
+
+            const inputMeja = document.getElementById('input-meja');
+            const inputTanggal = document.getElementById('input-tanggal');
+            const inputJam = document.getElementById('input-jam');
+            const inputOrang = document.getElementById('input-orang');
+
+            if (state.orderType === 'instant') {
+                tabInstant.className = "py-2 text-xs font-bold border-b-2 border-brand-accent text-brand-accent bg-white dark:bg-brand-card/30";
+                tabRes.className = "py-2 text-xs font-bold border-b-2 border-transparent text-stone-500 hover:text-stone-900 dark:text-brand-muted dark:hover:text-white bg-transparent";
+                
+                fieldsInstant.classList.remove('hidden');
+                fieldsRes.classList.add('hidden');
+                menuSelector.classList.add('hidden'); // Sembunyikan pemilih menu di form instan biasa (karena sudah pakai keranjang utama)
+
+                inputMeja.required = document.getElementById('input-metode').value === 'Dine-in';
+                inputTanggal.required = false;
+                inputJam.required = false;
+                inputOrang.required = false;
+            } else {
+                tabRes.className = "py-2 text-xs font-bold border-b-2 border-brand-accent text-brand-accent bg-white dark:bg-brand-card/30";
+                tabInstant.className = "py-2 text-xs font-bold border-b-2 border-transparent text-stone-500 hover:text-stone-900 dark:text-brand-muted dark:hover:text-white bg-transparent";
+                
+                fieldsInstant.classList.add('hidden');
+                fieldsRes.classList.remove('hidden');
+                menuSelector.classList.remove('hidden'); // Tampilkan pemilih menu minimalis di form reservasi
+                renderReservationMenuSelector();
+
+                inputMeja.required = false;
+                inputTanggal.required = true;
+                inputJam.required = true;
+                inputOrang.required = true;
+
+                if (!inputTanggal.value) {
+                    const today = new Date().toISOString().split('T')[0];
+                    inputTanggal.value = today;
+                }
+            }
+        }
+
+        function toggleMejaField(val) {
+            const fieldMeja = document.getElementById('field-meja');
+            const inputMeja = document.getElementById('input-meja');
+            if (val === 'Takeaway') {
+                fieldMeja.classList.add('hidden');
+                inputMeja.required = false;
+                inputMeja.value = '';
+            } else {
+                fieldMeja.classList.remove('hidden');
+                inputMeja.required = true;
+            }
+        }
+
+        // ----------------- SUBMIT & INVOICE BUILDER -----------------
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const nama = document.getElementById('input-nama').value.trim();
+            const wa = document.getElementById('input-wa').value.trim();
+            const metode = document.getElementById('input-metode').value;
+            const meja = document.getElementById('input-meja').value.trim();
+            const tanggal = document.getElementById('input-tanggal').value;
+            const jam = document.getElementById('input-jam').value;
+            const orang = document.getElementById('input-orang').value;
+            const area = document.getElementById('input-area').value;
+            const catatan = document.getElementById('input-catatan').value.trim();
+
+            state.checkoutData = { nama, whatsapp: wa, metode, meja, tanggal, jam, orang, area, catatan };
+
+            closeCheckoutModal();
+            renderInvoiceModal();
+        }
+
+        function renderInvoiceModal() {
+            const data = state.checkoutData;
+            const totalPrice = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const invId = `INV-${Date.now().toString().slice(-6)}`;
+            document.getElementById('inv-id').textContent = invId;
+
+            const options = { day: 'numeric', month: 'short', year: 'numeric' };
+            document.getElementById('inv-date').textContent = new Date().toLocaleDateString('id-ID', options);
+
+            const typeEl = document.getElementById('inv-type');
+            typeEl.textContent = state.orderType === 'reservation' ? 'RESERVASI + PRE-ORDER' : 'PESAN INSTAN';
+
+            document.getElementById('inv-customer-name').textContent = data.nama;
+            document.getElementById('inv-customer-phone').textContent = data.whatsapp;
+
+            // Catatan Renderer
+            const catatanContainer = document.getElementById('inv-catatan-container');
+            const catatanText = document.getElementById('inv-customer-catatan');
+            if (data.catatan) {
+                catatanContainer.classList.remove('hidden');
+                catatanText.textContent = `"${data.catatan}"`;
+            } else {
+                catatanContainer.classList.add('hidden');
+            }
+
+            // Dynamic Details
+            const dynamicContainer = document.getElementById('inv-dynamic-details');
+            if (state.orderType === 'instant') {
+                dynamicContainer.innerHTML = `
+                    <p><span class="text-stone-500 dark:text-brand-muted">Metode  :</span> <span class="text-stone-800 dark:text-white font-sans">${data.metode}</span></p>
+                    ${data.metode === 'Dine-in' ? `<p><span class="text-stone-500 dark:text-brand-muted">No Meja :</span> <span class="text-brand-accent font-bold">${data.meja}</span></p>` : ''}
+                `;
+            } else {
+                const dateObj = new Date(data.tanggal);
+                const localDate = dateObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                dynamicContainer.innerHTML = `
+                    <p><span class="text-stone-500 dark:text-brand-muted">Jadwal  :</span> <span class="text-stone-800 dark:text-white font-sans">${localDate}</span></p>
+                    <p><span class="text-stone-500 dark:text-brand-muted">Waktu   :</span> <span class="text-stone-800 dark:text-white font-sans">${data.jam} WIB</span></p>
+                    <p><span class="text-stone-500 dark:text-brand-muted">Tamu    :</span> <span class="text-stone-800 dark:text-white font-sans">${data.orang} Orang</span></p>
+                    <p><span class="text-stone-500 dark:text-brand-muted">Area    :</span> <span class="text-brand-accent font-semibold font-sans">${data.area}</span></p>
+                `;
+            }
+
+            // Items List
+            const itemsList = document.getElementById('inv-items-list');
+            if (state.cart.length === 0) {
+                itemsList.innerHTML = `
+                    <div class="text-center text-stone-400 dark:text-brand-muted italic py-2 text-[10px]">
+                        Tidak ada menu yang dipesan (Murni Booking Tempat)
+                    </div>
+                `;
+            } else {
+                itemsList.innerHTML = state.cart.map(item => `
+                    <div class="flex justify-between items-start gap-2">
+                        <span class="text-stone-900 dark:text-white leading-snug">${item.quantity}x ${item.name}</span>
+                        <span class="text-stone-500 dark:text-brand-muted flex-shrink-0">Rp ${(item.price * item.quantity).toLocaleString('id-ID')}</span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('inv-subtotal').textContent = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+            document.getElementById('inv-grand-total').textContent = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+
+            // Create WhatsApp Link
+            const waButton = document.getElementById('wa-send-btn');
+            waButton.href = generateWhatsAppLink(invId, totalPrice);
+
+            const modal = document.getElementById('invoice-modal');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+        }
+
+        function closeInvoiceModal() {
+            const modal = document.getElementById('invoice-modal');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            
+            state.cart = [];
+            document.getElementById('input-catatan').value = '';
+            document.getElementById('input-nama').value = '';
+            document.getElementById('input-wa').value = '';
+            document.getElementById('input-meja').value = '';
+            updateCartUI();
+            renderMenuGrid();
+        }
+
+        // ----------------- WHATSAPP TEXT GENERATION -----------------
+        function generateWhatsAppLink(invId, total) {
+            const data = state.checkoutData;
+            
+            let message = `*INVOICE PEMESANAN - OMAH WONOGIRI*\n`;
+            message += `==================================\n\n`;
+            message += `*No. Invoice:* _${invId}_\n`;
+            message += `*Tipe Layanan:* _${state.orderType === 'reservation' ? 'RESERVASI + PRE-ORDER' : 'PESAN INSTAN'}_\n\n`;
+            
+            message += `*👤 DETAIL PELANGGAN*\n`;
+            message += `• *Nama:* ${data.nama}\n`;
+            message += `• *WhatsApp:* ${data.whatsapp}\n`;
+
+            if (state.orderType === 'instant') {
+                message += `• *Metode:* ${data.metode}\n`;
+                if (data.metode === 'Dine-in') {
+                    message += `• *Nomor Meja:* Meja ${data.meja}\n`;
+                }
+            } else {
+                const dObj = new Date(data.tanggal);
+                const formatD = dObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                message += `• *Hari/Tgl:* ${formatD}\n`;
+                message += `• *Pukul:* ${data.jam} WIB\n`;
+                message += `• *Jumlah Tamu:* ${data.orang} Orang\n`;
+                message += `• *Area Meja:* ${data.area}\n`;
+            }
+
+            if (data.catatan) {
+                message += `• *Catatan Khusus:* _"${data.catatan}"_\n`;
+            }
+
+            message += `\n*🍽️ DETAIL HIDANGAN*\n`;
+            if (state.cart.length === 0) {
+                message += `_Hanya memesan tempat, belum melakukan pre-order makanan._\n`;
+            } else {
+                state.cart.forEach((item, index) => {
+                    message += `${index + 1}. *${item.name}* (x${item.quantity}) = Rp ${(item.price * item.quantity).toLocaleString('id-ID')}\n`;
+                });
+            }
+
+            message += `\n----------------------------------\n`;
+            message += `*TOTAL PEMBAYARAN:* *Rp ${total.toLocaleString('id-ID')}*\n`;
+            message += `----------------------------------\n\n`;
+            message += `_Mohon konfirmasi ketersediaan meja & hidangan kami segera ya Admin Omah Wonogiri. Terima kasih!_`;
+
+            return `https://api.whatsapp.com/send?phone=${state.whatsappTarget}&text=${encodeURIComponent(message)}`;
+        }
+    </script>
+</body>
+</html>
